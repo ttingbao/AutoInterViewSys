@@ -1,0 +1,17 @@
+{
+  "name": "autointerviewsys",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Auto interview system with React, FastAPI, Playwright, and MCP-driven E2E flow.",
+  "type": "module",
+  "scripts": {
+    "frontend:dev": "npm --prefix frontend run dev -- --host 127.0.0.1 --port 4173",
+    "frontend:build": "npm --prefix frontend run build",
+    "backend:dev": ".\\.venv\\Scripts\\python -m uvicorn backend.app.main:app --host 127.0.0.1 --port 8000",
+    "e2e:flow": "node ./scripts/run-e2e-flow.mjs",
+    "mcp:server": ".\\.venv\\Scripts\\python -m backend.app.mcp.server"
+  },
+  "devDependencies": {
+    "playwright": "^1.58.2"
+  }
+}
