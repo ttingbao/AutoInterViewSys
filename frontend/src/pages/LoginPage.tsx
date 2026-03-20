@@ -13,6 +13,35 @@ const initialForm: CandidateProfile = {
   student_id: "",
 };
 
+const copy = {
+  eyebrow: "\u81ea\u52a8\u8bbf\u8c08\u6d41\u7a0b",
+  title: "\u81ea\u52a8\u8bbf\u8c08\u7cfb\u7edf",
+  lead:
+    "\u8bf7\u5148\u5b8c\u6210\u57fa\u7840\u4fe1\u606f\u767b\u8bb0\uff0c\u7cfb\u7edf\u4f1a\u5728\u4e0b\u4e00\u6b65\u81ea\u52a8\u68c0\u6d4b\u9ea6\u514b\u98ce\u72b6\u6001\uff0c\u7136\u540e\u8fdb\u5165\u6b63\u5f0f\u8bbf\u8c08\u6d41\u7a0b\u3002",
+  name: "\u59d3\u540d",
+  major: "\u4e13\u4e1a",
+  age: "\u5e74\u7eaa",
+  studentId: "\u5b66\u53f7",
+  namePlaceholder: "\u8bf7\u8f93\u5165\u59d3\u540d",
+  majorPlaceholder: "\u4f8b\u5982\uff1a\u8f6f\u4ef6\u5de5\u7a0b",
+  studentIdPlaceholder: "\u8bf7\u8f93\u5165\u5b66\u53f7",
+  loginError: "\u767b\u5f55\u5931\u8d25\uff0c\u8bf7\u7a0d\u540e\u91cd\u8bd5\u3002",
+  submitting: "\u767b\u5f55\u4e2d...",
+  submit: "\u767b\u5f55\u5e76\u7ee7\u7eed",
+  pages: "\u9875\u9762\u6570\u91cf",
+  pageValue: "3 \u4e2a\u4e3b\u9875\u9762",
+  questionModel: "\u9898\u578b\u914d\u7f6e",
+  questionModelValue: "\u4e24\u7c7b\u9898\u578b",
+  followups: "\u8ffd\u95ee\u6df1\u5ea6",
+  followupsValue: "\u6700\u591a 3 \u8f6e",
+  direct: "\u76f4\u63a5\u9898",
+  directValue: "\u56de\u7b54\u540e\u7acb\u5373\u8fdb\u5165\u4e0b\u4e00\u9898",
+  probe: "\u8ffd\u95ee\u9898",
+  probeValue: "\u5206\u6790\u56de\u7b54\u540e\u81ea\u52a8\u751f\u6210\u8ffd\u95ee",
+  system: "\u7cfb\u7edf\u94fe\u8def",
+  systemValue: "FastAPI + Playwright + MCP",
+};
+
 export function LoginPage() {
   const navigate = useNavigate();
   const [form, setForm] = useState<CandidateProfile>(initialForm);
@@ -30,7 +59,7 @@ export function LoginPage() {
       setMicReady(false);
       navigate(result.next_route);
     } catch (submitError) {
-      setError(submitError instanceof Error ? submitError.message : "Login failed. Please try again.");
+      setError(submitError instanceof Error ? submitError.message : copy.loginError);
     } finally {
       setSubmitting(false);
     }
@@ -40,12 +69,9 @@ export function LoginPage() {
     <main className="page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">AI Interview Flow</span>
-          <h1 className="headline">Auto Interview System</h1>
-          <p className="lead">
-            Fill in the basic profile first. The next step will automatically verify microphone
-            availability before opening the main interview flow.
-          </p>
+          <span className="eyebrow">{copy.eyebrow}</span>
+          <h1 className="headline">{copy.title}</h1>
+          <p className="lead">{copy.lead}</p>
         </div>
       </header>
 
@@ -55,29 +81,29 @@ export function LoginPage() {
             <form onSubmit={handleSubmit}>
               <div className="form-grid">
                 <div className="field">
-                  <label htmlFor="name">Name</label>
+                  <label htmlFor="name">{copy.name}</label>
                   <input
                     id="name"
                     data-testid="input-name"
                     value={form.name}
                     onChange={(event) => setForm({ ...form, name: event.target.value })}
-                    placeholder="Enter your name"
+                    placeholder={copy.namePlaceholder}
                     required
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="major">Major</label>
+                  <label htmlFor="major">{copy.major}</label>
                   <input
                     id="major"
                     data-testid="input-major"
                     value={form.major}
                     onChange={(event) => setForm({ ...form, major: event.target.value })}
-                    placeholder="Example: Software Engineering"
+                    placeholder={copy.majorPlaceholder}
                     required
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="age">Age</label>
+                  <label htmlFor="age">{copy.age}</label>
                   <input
                     id="age"
                     data-testid="input-age"
@@ -90,13 +116,13 @@ export function LoginPage() {
                   />
                 </div>
                 <div className="field">
-                  <label htmlFor="studentId">Student ID</label>
+                  <label htmlFor="studentId">{copy.studentId}</label>
                   <input
                     id="studentId"
                     data-testid="input-student-id"
                     value={form.student_id}
                     onChange={(event) => setForm({ ...form, student_id: event.target.value })}
-                    placeholder="Enter student ID"
+                    placeholder={copy.studentIdPlaceholder}
                     required
                   />
                 </div>
@@ -111,7 +137,7 @@ export function LoginPage() {
                   disabled={submitting}
                   type="submit"
                 >
-                  {submitting ? "Signing in..." : "Sign in and continue"}
+                  {submitting ? copy.submitting : copy.submit}
                 </button>
               </div>
             </form>
@@ -123,16 +149,16 @@ export function LoginPage() {
             <div className="card-body">
               <div className="metric-strip">
                 <div className="metric">
-                  <p className="metric-label">Pages</p>
-                  <p className="metric-value">3 main views</p>
+                  <p className="metric-label">{copy.pages}</p>
+                  <p className="metric-value">{copy.pageValue}</p>
                 </div>
                 <div className="metric">
-                  <p className="metric-label">Question model</p>
-                  <p className="metric-value">2 question types</p>
+                  <p className="metric-label">{copy.questionModel}</p>
+                  <p className="metric-value">{copy.questionModelValue}</p>
                 </div>
                 <div className="metric">
-                  <p className="metric-label">Follow-up depth</p>
-                  <p className="metric-value">Up to 3 rounds</p>
+                  <p className="metric-label">{copy.followups}</p>
+                  <p className="metric-value">{copy.followupsValue}</p>
                 </div>
               </div>
             </div>
@@ -142,16 +168,16 @@ export function LoginPage() {
             <div className="card-body">
               <div className="info-list">
                 <div className="info-item">
-                  <span className="info-label">Direct questions</span>
-                  <span className="info-value">Move forward immediately after an answer</span>
+                  <span className="info-label">{copy.direct}</span>
+                  <span className="info-value">{copy.directValue}</span>
                 </div>
                 <div className="info-item">
-                  <span className="info-label">Probe questions</span>
-                  <span className="info-value">Analyze the answer before asking follow-ups</span>
+                  <span className="info-label">{copy.probe}</span>
+                  <span className="info-value">{copy.probeValue}</span>
                 </div>
                 <div className="info-item">
-                  <span className="info-label">System pipeline</span>
-                  <span className="info-value">FastAPI + Playwright + MCP</span>
+                  <span className="info-label">{copy.system}</span>
+                  <span className="info-value">{copy.systemValue}</span>
                 </div>
               </div>
             </div>

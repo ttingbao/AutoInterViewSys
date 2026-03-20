@@ -5,12 +5,35 @@ import { getCandidate, getSessionId, setMicReady } from "../lib/session";
 
 type MicrophoneStatus = "checking" | "ready" | "unavailable";
 
+const copy = {
+  eyebrow: "\u9ea6\u514b\u98ce\u5165\u573a\u68c0\u67e5",
+  title: "\u9ea6\u514b\u98ce\u68c0\u6d4b",
+  lead:
+    "\u7cfb\u7edf\u4f1a\u5148\u786e\u8ba4\u5f53\u524d\u6d4f\u89c8\u5668\u662f\u5426\u5b58\u5728\u53ef\u7528\u9ea6\u514b\u98ce\uff0c\u901a\u8fc7\u540e\u624d\u4f1a\u5f00\u653e\u6b63\u5f0f\u8bbf\u8c08\u5165\u53e3\u3002",
+  checkingMessage: "\u6b63\u5728\u68c0\u6d4b\u9ea6\u514b\u98ce\u53ef\u7528\u6027...",
+  unsupported: "\u5f53\u524d\u6d4f\u89c8\u5668\u4e0d\u652f\u6301\u9ea6\u514b\u98ce\u68c0\u6d4b\u3002",
+  readyMessage: "\u9ea6\u514b\u98ce\u68c0\u6d4b\u901a\u8fc7\uff0c\u53ef\u4ee5\u8fdb\u5165\u8bbf\u8c08\u9875\u9762\u3002",
+  unavailableMessage: "\u5f53\u524d\u6ca1\u6709\u53ef\u7528\u7684\u9ea6\u514b\u98ce\u8bbe\u5907\u3002",
+  unavailablePrefix: "\u9ea6\u514b\u98ce\u4e0d\u53ef\u7528\uff1a",
+  readyStatus: "\u9ea6\u514b\u98ce\u53ef\u7528",
+  checkingStatus: "\u68c0\u6d4b\u4e2d",
+  unavailableStatus: "\u9ea6\u514b\u98ce\u4e0d\u53ef\u7528",
+  enter: "\u8fdb\u5165\u8bbf\u8c08\u9875\u9762",
+  retry: "\u91cd\u65b0\u68c0\u6d4b",
+  mode: "\u68c0\u6d4b\u65b9\u5f0f",
+  modeValue: "\u6743\u9650\u7533\u8bf7 + \u8bbe\u5907\u679a\u4e3e",
+  pass: "\u901a\u8fc7\u6761\u4ef6",
+  passValue: "\u5b58\u5728\u5df2\u6388\u6743\u7684 audioinput \u8bbe\u5907",
+  failure: "\u5931\u8d25\u63d0\u793a",
+  failureValue: "\u63d0\u793a\u5f53\u524d\u9ea6\u514b\u98ce\u4e0d\u53ef\u7528",
+};
+
 export function MicrophoneCheckPage() {
   const navigate = useNavigate();
   const candidate = getCandidate();
   const sessionId = getSessionId();
   const [status, setStatus] = useState<MicrophoneStatus>("checking");
-  const [message, setMessage] = useState("Checking microphone availability...");
+  const [message, setMessage] = useState(copy.checkingMessage);
 
   useEffect(() => {
     if (!sessionId) {
@@ -25,7 +48,7 @@ export function MicrophoneCheckPage() {
         if (!cancelled) {
           setMicReady(false);
           setStatus("unavailable");
-          setMessage("This browser does not support microphone checks.");
+          setMessage(copy.unsupported);
         }
         return;
       }
@@ -39,11 +62,7 @@ export function MicrophoneCheckPage() {
         if (!cancelled) {
           setMicReady(hasMic);
           setStatus(hasMic ? "ready" : "unavailable");
-          setMessage(
-            hasMic
-              ? "Microphone check passed. You can enter the interview now."
-              : "No usable microphone is available right now.",
-          );
+          setMessage(hasMic ? copy.readyMessage : copy.unavailableMessage);
         }
       } catch (error) {
         if (!cancelled) {
@@ -51,8 +70,8 @@ export function MicrophoneCheckPage() {
           setStatus("unavailable");
           setMessage(
             error instanceof Error
-              ? `Microphone unavailable: ${error.message}`
-              : "No usable microphone is available right now.",
+              ? `${copy.unavailablePrefix}${error.message}`
+              : copy.unavailableMessage,
           );
         }
       }
@@ -68,11 +87,11 @@ export function MicrophoneCheckPage() {
     <main className="page">
       <header className="page-header">
         <div>
-          <span className="eyebrow">Microphone Gate</span>
-          <h1 className="headline">Microphone Check</h1>
+          <span className="eyebrow">{copy.eyebrow}</span>
+          <h1 className="headline">{copy.title}</h1>
           <p className="lead">
-            {candidate?.name ? `${candidate.name}, ` : ""}
-            the system verifies microphone access before enabling the formal interview route.
+            {candidate?.name ? `${candidate.name}，` : ""}
+            {copy.lead}
           </p>
         </div>
       </header>
@@ -91,10 +110,10 @@ export function MicrophoneCheckPage() {
               data-testid="microphone-status"
             >
               {status === "ready"
-                ? "Microphone ready"
+                ? copy.readyStatus
                 : status === "checking"
-                  ? "Checking microphone"
-                  : "Microphone unavailable"}
+                  ? copy.checkingStatus
+                  : copy.unavailableStatus}
             </div>
             <p className="panel-copy">{message}</p>
 
@@ -106,7 +125,7 @@ export function MicrophoneCheckPage() {
                   onClick={() => navigate("/interview")}
                   type="button"
                 >
-                  Enter interview
+                  {copy.enter}
                 </button>
               ) : null}
               <button
@@ -114,7 +133,7 @@ export function MicrophoneCheckPage() {
                 onClick={() => window.location.reload()}
                 type="button"
               >
-                Re-check
+                {copy.retry}
               </button>
             </div>
           </div>
@@ -125,16 +144,16 @@ export function MicrophoneCheckPage() {
             <div className="card-body">
               <div className="info-list">
                 <div className="info-item">
-                  <span className="info-label">Detection mode</span>
-                  <span className="info-value">Permission request + device enumeration</span>
+                  <span className="info-label">{copy.mode}</span>
+                  <span className="info-value">{copy.modeValue}</span>
                 </div>
                 <div className="info-item">
-                  <span className="info-label">Pass condition</span>
-                  <span className="info-value">At least one audioinput with granted access</span>
+                  <span className="info-label">{copy.pass}</span>
+                  <span className="info-value">{copy.passValue}</span>
                 </div>
                 <div className="info-item">
-                  <span className="info-label">Failure state</span>
-                  <span className="info-value">Show that the microphone is unavailable</span>
+                  <span className="info-label">{copy.failure}</span>
+                  <span className="info-value">{copy.failureValue}</span>
                 </div>
               </div>
             </div>

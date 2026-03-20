@@ -92,15 +92,15 @@ try {
       const element = document.querySelector('[data-testid="microphone-status"]');
       return (
         element &&
-        (element.textContent?.includes("Microphone ready") ||
-          element.textContent?.includes("Microphone unavailable"))
+        (element.textContent?.includes("\u9ea6\u514b\u98ce\u53ef\u7528") ||
+          element.textContent?.includes("\u9ea6\u514b\u98ce\u4e0d\u53ef\u7528"))
       );
     },
     {},
     { timeout: 10000 },
   );
   const microphoneStatus = await page.getByTestId("microphone-status").innerText();
-  if (!microphoneStatus.includes("ready")) {
+  if (!microphoneStatus.includes("\u9ea6\u514b\u98ce\u53ef\u7528")) {
     throw new Error(`Microphone check failed: ${microphoneStatus}`);
   }
 
@@ -133,7 +133,7 @@ try {
   await page.screenshot({ path: finalScreenshot, fullPage: true });
   debug.artifact_paths.push(finalScreenshot);
 
-  const success = completedText.includes("Completed");
+  const success = completedText.includes("\u5df2\u5b8c\u6210");
   const summary = success
     ? "End-to-end interview flow completed successfully."
     : `Interview flow did not finish. Current status: ${completedText}`;
