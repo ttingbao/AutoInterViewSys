@@ -1,72 +1,72 @@
 # AutoInterviewSys
 
-An automatic interview system with three main pages:
+这是一个自动访谈系统，包含 3 个核心页面：
 
-- Login page
-- Microphone check page
-- Interview page with direct questions and probe questions
+- 登录页
+- 麦克风检测页
+- 正式访谈页（包含直接题与追问题）
 
-## Stack
+## 技术栈
 
-- Frontend: React + Vite + TypeScript
-- Backend: FastAPI
-- E2E: Playwright
-- MCP wrapper: Python `mcp` server exposing `run_e2e_flow`
+- 前端：React + Vite + TypeScript
+- 后端：FastAPI
+- 端到端测试：Playwright
+- MCP 封装：Python `mcp` 服务，对外暴露 `run_e2e_flow`
 
-## Request Contract
+## 调用链路
 
 ```text
 LLM
-  -> MCP tool: run_e2e_flow(request)
+  -> MCP 工具：run_e2e_flow(request)
   -> FastAPI / ScenarioRunner
-  -> Playwright scenario
-  -> DebugCollector generates RunResult
-  -> FastAPI returns JSON
-  -> MCP tool returns JSON to the caller
+  -> Playwright 场景脚本
+  -> DebugCollector 生成 RunResult
+  -> FastAPI 返回 JSON
+  -> MCP 工具将 JSON 返回给调用方
 ```
 
-## Main Features
+## 主要功能
 
-- Login form collects `name`, `major`, `age`, and `student_id`
-- Microphone page automatically checks whether a usable microphone is available
-- Interview flow supports direct questions and probe questions
-- Probe questions analyze each answer and ask up to 3 follow-up rounds
-- Backend exposes `POST /api/testing/run-e2e-flow` for end-to-end verification
-- Local MCP server forwards `run_e2e_flow` calls to FastAPI
+- 登录表单采集 `name`、`major`、`age` 和 `student_id`
+- 麦克风页面会自动检测当前设备是否存在可用麦克风
+- 访谈流程支持直接题和追问题两类题型
+- 追问题会先分析回答，再连续追问最多 3 轮
+- 后端提供 `POST /api/testing/run-e2e-flow` 接口用于端到端验证
+- 本地 MCP 服务会把 `run_e2e_flow` 请求转发给 FastAPI
 
-## Run Locally
+## 本地运行
 
-1. Install frontend dependencies:
+1. 安装前端依赖：
 
 ```powershell
 npm install
 npm --prefix frontend install
 ```
 
-2. Install backend dependencies:
+2. 安装后端依赖：
 
 ```powershell
 python -m venv .venv
 .\.venv\Scripts\python -m pip install -r requirements.txt
 ```
 
-3. Install Playwright browser:
+3. 安装 Playwright 浏览器：
 
 ```powershell
 npx playwright install chromium
 ```
 
-4. Start the app:
+4. 启动应用：
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\restart-app.ps1
 ```
 
-Frontend: `http://127.0.0.1:4173`
+前端地址：`http://127.0.0.1:4173`
 
-Backend: `http://127.0.0.1:8000`
+后端地址：`http://127.0.0.1:8000`
 
-## Useful Commands
+## 常用命令
 
 ```powershell
 npm --prefix frontend run build
@@ -75,10 +75,10 @@ Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/testing/run-e2e-fl
 npm run mcp:server
 ```
 
-## Key Paths
+## 关键目录
 
-- `frontend/src/pages/` page implementations
-- `backend/app/services/interview_engine.py` interview orchestration and follow-up logic
-- `backend/app/testing/scenario_runner.py` FastAPI to Playwright bridge
-- `backend/app/mcp/server.py` MCP tool wrapper
-- `scripts/run-e2e-flow.mjs` Playwright scenario
+- `frontend/src/pages/`：页面实现
+- `backend/app/services/interview_engine.py`：访谈编排与追问逻辑
+- `backend/app/testing/scenario_runner.py`：FastAPI 到 Playwright 的桥接
+- `backend/app/mcp/server.py`：MCP 工具封装
+- `scripts/run-e2e-flow.mjs`：Playwright 端到端脚本

@@ -92,15 +92,15 @@ try {
       const element = document.querySelector('[data-testid="microphone-status"]');
       return (
         element &&
-        (element.textContent?.includes("\u9ea6\u514b\u98ce\u53ef\u7528") ||
-          element.textContent?.includes("\u9ea6\u514b\u98ce\u4e0d\u53ef\u7528"))
+        (element.textContent?.includes("麦克风可用") ||
+          element.textContent?.includes("麦克风不可用"))
       );
     },
     {},
     { timeout: 10000 },
   );
   const microphoneStatus = await page.getByTestId("microphone-status").innerText();
-  if (!microphoneStatus.includes("\u9ea6\u514b\u98ce\u53ef\u7528")) {
+  if (!microphoneStatus.includes("麦克风可用")) {
     throw new Error(`Microphone check failed: ${microphoneStatus}`);
   }
 
@@ -122,7 +122,10 @@ try {
     const answer = answers[Math.min(answerIndex, answers.length - 1)];
     answerIndex += 1;
 
-    await page.getByTestId("answer-input").fill(answer);
+    await page.waitForFunction(() => typeof window.__AUTO_INTERVIEW_SET_TRANSCRIPT__ === "function");
+    await page.evaluate((value) => {
+      window.__AUTO_INTERVIEW_SET_TRANSCRIPT__?.(value);
+    }, answer);
     await page.getByTestId("submit-answer").click();
     await page.waitForLoadState("networkidle");
     await page.waitForTimeout(350);
@@ -133,7 +136,7 @@ try {
   await page.screenshot({ path: finalScreenshot, fullPage: true });
   debug.artifact_paths.push(finalScreenshot);
 
-  const success = completedText.includes("\u5df2\u5b8c\u6210");
+  const success = completedText.includes("已完成");
   const summary = success
     ? "End-to-end interview flow completed successfully."
     : `Interview flow did not finish. Current status: ${completedText}`;
