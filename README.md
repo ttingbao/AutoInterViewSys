@@ -1,84 +1,163 @@
-# AutoInterviewSys
+# AutoInterview
 
-这是一个自动访谈系统，包含 3 个核心页面：
+AutoInterview 是一个自动访谈系统，包含登录、麦克风检测、语音转写、正式访谈、追问生成、题库管理、访谈记录落库。
 
-- 登录页
-- 麦克风检测页
-- 正式访谈页（包含直接题与追问题）
+## 0. 30 秒最短启动（演示用）
 
-## 技术栈
-
-- 前端：React + Vite + TypeScript
-- 后端：FastAPI
-- 端到端测试：Playwright
-- MCP 封装：Python `mcp` 服务，对外暴露 `run_e2e_flow`
-
-## 调用链路
-
-```text
-LLM
-  -> MCP 工具：run_e2e_flow(request)
-  -> FastAPI / ScenarioRunner
-  -> Playwright 场景脚本
-  -> DebugCollector 生成 RunResult
-  -> FastAPI 返回 JSON
-  -> MCP 工具将 JSON 返回给调用方
-```
-
-## 主要功能
-
-- 登录表单采集 `name`、`major`、`age` 和 `student_id`
-- 麦克风页面会自动检测当前设备是否存在可用麦克风
-- 访谈流程支持直接题和追问题两类题型
-- 追问题会先分析回答，再连续追问最多 3 轮
-- 后端提供 `POST /api/testing/run-e2e-flow` 接口用于端到端验证
-- 本地 MCP 服务会把 `run_e2e_flow` 请求转发给 FastAPI
-
-## 本地运行
-
-1. 安装前端依赖：
+前提：你已经完成过一次依赖安装（`.venv`、`requirements.txt`、`frontend` 依赖）。
 
 ```powershell
+cd d:\AutoInterviewSys
+.\.venv\Scripts\Activate.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\restart-app.ps1
+```
+
+启动后直接访问：
+
+- `http://127.0.0.1:4173`（前端）
+- `http://127.0.0.1:8000/api/health`（后端健康检查）
+
+## 1. 运行环境要求
+
+- Windows 10/11
+- Node.js 22.x
+- Python 3.11.x
+- MySQL 8.x（本项目默认：`127.0.0.1:3306` / `root` / `123456`）
+
+## 2. 首次安装
+
+在项目根目录执行：
+
+```powershell
+cd d:\AutoInterviewSys
+python -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 npm install
 npm --prefix frontend install
 ```
 
-2. 安装后端依赖：
+说明：
+
+- 后端必须使用项目虚拟环境：`d:\AutoInterviewSys\.venv`
+- 如果 PowerShell 提示执行策略限制，可先执行：
 
 ```powershell
-python -m venv .venv
-.\.venv\Scripts\python -m pip install -r requirements.txt
+Set-ExecutionPolicy -Scope Process Bypass
 ```
 
-3. 安装 Playwright 浏览器：
+## 3. 启动与停止
 
-```powershell
-npx playwright install chromium
-```
-
-4. 启动应用：
+### 3.1 一键重启（推荐）
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File .\scripts\restart-app.ps1
 ```
 
-前端地址：`http://127.0.0.1:4173`
-
-后端地址：`http://127.0.0.1:8000`
-
-## 常用命令
+### 3.2 分开启动
 
 ```powershell
-npm --prefix frontend run build
-.\.venv\Scripts\python -m compileall backend
-Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/testing/run-e2e-flow -ContentType "application/json" -Body "{}"
-npm run mcp:server
+powershell -ExecutionPolicy Bypass -File .\scripts\start-backend.ps1
+powershell -ExecutionPolicy Bypass -File .\scripts\start-frontend.ps1
 ```
 
-## 关键目录
+### 3.3 停止服务
 
-- `frontend/src/pages/`：页面实现
-- `backend/app/services/interview_engine.py`：访谈编排与追问逻辑
-- `backend/app/testing/scenario_runner.py`：FastAPI 到 Playwright 的桥接
-- `backend/app/mcp/server.py`：MCP 工具封装
-- `scripts/run-e2e-flow.mjs`：Playwright 端到端脚本
+```powershell
+powershell -ExecutionPolicy Bypass -File .\scripts\stop-app.ps1
+```
+
+## 4. 访问地址
+
+- 前端：`http://127.0.0.1:4173`
+- 后端健康检查：`http://127.0.0.1:8000/api/health`
+- 后端文档：`http://127.0.0.1:8000/docs`
+- 题库管理页：`http://127.0.0.1:4173/admin/questions`
+
+## 5. 配置说明（.env）
+
+项目根目录 `.env` 会覆盖后端默认配置。当前建议保留：
+
+```env
+AUTO_INTERVIEW_WHISPER_DEVICE=auto
+AUTO_INTERVIEW_WHISPER_COMPUTE_TYPE=int8
+AUTO_INTERVIEW_WHISPER_MODEL_SIZE=tiny
+
+AUTO_INTERVIEW_FULI_USERNAME=chaotai_chensiting
+AUTO_INTERVIEW_FULI_PASSWORD=bqqxll
+BIFROST_ADMIN_USERNAME=chaotai_chensiting
+BIFROST_ADMIN_PASSWORD=bqqxll
+```
+
+MySQL 相关变量：
+
+- `AUTO_INTERVIEW_MYSQL_HOST`
+- `AUTO_INTERVIEW_MYSQL_PORT`
+- `AUTO_INTERVIEW_MYSQL_USER`
+- `AUTO_INTERVIEW_MYSQL_PASSWORD`
+- `AUTO_INTERVIEW_MYSQL_DATABASE`
+
+## 6. 启动后自动行为
+
+- 自动创建数据库：`auto_interview_sys`
+- 自动创建表：`interview_questions`、`interview_records`、`admin_users`
+- 自动插入管理员默认账号：`admin / 123456`（若不存在）
+- 自动初始化默认题库和示例题库
+
+## 7. 语音转写与追问
+
+### 7.1 语音转写
+
+- 前端录音后上传到：`POST /api/asr/tasks`
+- 后端异步转写后通过：`GET /api/asr/tasks/{task_id}` 轮询结果
+- 后端会自动检测 CUDA 12 运行库；缺失时自动回退 CPU
+
+### 7.2 追问生成
+
+- 追问由 `backend/app/services/interview_engine.py` 中 `_build_followup_prompt` 调用模型生成
+- 终端日志关键字：
+  - `[followup][request]`
+  - `[followup][model_raw]`
+  - `[followup][model_prompt]`
+  - `[followup][model_error]`
+  - `[followup][fallback_prompt]`
+
+若模型鉴权失败（例如 401），系统会自动使用兜底追问模板，不影响流程继续。
+
+## 8. 访谈记录落库
+
+每题落库到 `interview_records`，包含：
+
+- 用户信息：姓名、专业、年级、学号、性别、学历层次
+- 访谈信息：项目名、题号、题型、题目内容
+- 回答信息：
+  - `answer`（主回答）
+  - `第一次追问` ~ `第五次追问`
+  - `第一次追问回答` ~ `第五次追问回答`
+
+入库成功会在后端日志打印：
+
+- `[db][interview_records][inserted] ...`
+
+## 9. 常用验证命令
+
+```powershell
+# 后端健康检查
+Invoke-WebRequest -UseBasicParsing http://127.0.0.1:8000/api/health
+
+# 前端构建
+npm --prefix frontend run build
+
+# ASR 独立测试（服务层 + API）
+powershell -ExecutionPolicy Bypass -File .\scripts\run-asr-tests.ps1
+
+# 端到端流程测试
+Invoke-RestMethod -Method Post -Uri http://127.0.0.1:8000/api/testing/run-e2e-flow -ContentType "application/json" -Body "{}"
+```
+
+## 10. 日志文件位置
+
+- 后端标准输出：`test-artifacts/backend.log`
+- 后端错误输出：`test-artifacts/backend.err.log`
+- 前端标准输出：`test-artifacts/frontend.log`
+- 前端错误输出：`test-artifacts/frontend.err.log`

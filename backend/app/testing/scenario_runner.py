@@ -26,10 +26,13 @@ class ScenarioRunner:
                 request.candidate.model_dump()
                 if request.candidate
                 else CandidateProfile(
+                    username="e2e_user_2026",
                     name="Test Candidate",
                     major="Software Engineering",
                     age=21,
                     student_id="20260001",
+                    gender="other",
+                    education_level="undergraduate",
                 ).model_dump()
             ),
             "answers": request.answers,

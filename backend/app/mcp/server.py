@@ -24,7 +24,12 @@ async def run_e2e_flow(request: dict[str, Any] | None = None) -> dict[str, Any]:
 
 
 def main() -> None:
-    mcp.run()
+
+    """
+    主函数，程序入口点
+    调用mcp模块的run()函数来执行程序
+    """
+    mcp.run()  # 调用mcp模块的run()函数启动程序
 
 
 if __name__ == "__main__":

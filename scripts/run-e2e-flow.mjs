@@ -23,6 +23,9 @@ if (!requestPath) {
 
 const request = JSON.parse(await fs.readFile(requestPath, "utf-8"));
 const frontendUrl = request.frontend_url ?? "http://127.0.0.1:4173";
+const backendUrl = new URL(frontendUrl);
+backendUrl.port = "8000";
+const backendBase = `${backendUrl.protocol}//${backendUrl.hostname}:${backendUrl.port}`;
 const artifactDir = path.resolve(request.artifact_dir ?? "test-artifacts");
 await fs.mkdir(artifactDir, { recursive: true });
 
@@ -52,6 +55,23 @@ let context;
 let page;
 
 try {
+  const registerPayload = {
+    username: request.candidate?.username ?? "e2e_user_2026",
+    name: request.candidate?.name ?? "Test Candidate",
+    major: request.candidate?.major ?? "Software Engineering",
+    age: request.candidate?.age ?? 21,
+    student_id: request.candidate?.student_id ?? "20260001",
+    gender: request.candidate?.gender ?? "other",
+    education_level: request.candidate?.education_level ?? "undergraduate",
+    password: "123456",
+  };
+  const registerResp = await fetch(`${backendBase}/api/auth/register`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(registerPayload),
+  });
+  debug.steps.push(`Register API status: ${registerResp.status}`);
+
   browser = await chromium.launch({
     headless: true,
     args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream"],
@@ -77,10 +97,12 @@ try {
   debug.steps.push(`Open login page: ${frontendUrl}`);
   await page.goto(frontendUrl, { waitUntil: "networkidle" });
 
-  await page.getByTestId("input-name").fill(request.candidate?.name ?? "Test Candidate");
-  await page.getByTestId("input-major").fill(request.candidate?.major ?? "Software Engineering");
-  await page.getByTestId("input-age").fill(String(request.candidate?.age ?? 21));
-  await page.getByTestId("input-student-id").fill(request.candidate?.student_id ?? "20260001");
+  await page.getByTestId("input-username").fill(request.candidate?.username ?? "e2e_user_2026");
+  await page.getByTestId("input-password").fill("123456");
+  const projectSelect = page.getByTestId("input-project-name");
+  if (await projectSelect.count()) {
+    await projectSelect.selectOption({ index: 0 });
+  }
   await page.getByTestId("login-submit").click();
 
   await page.waitForURL("**/microphone");
@@ -122,13 +144,29 @@ try {
     const answer = answers[Math.min(answerIndex, answers.length - 1)];
     answerIndex += 1;
 
-    await page.waitForFunction(() => typeof window.__AUTO_INTERVIEW_SET_TRANSCRIPT__ === "function");
-    await page.evaluate((value) => {
-      window.__AUTO_INTERVIEW_SET_TRANSCRIPT__?.(value);
-    }, answer);
+    await page.getByTestId("transcript-textarea").fill(answer);
+    await page.getByTestId("submit-answer").waitFor({ state: "visible", timeout: 10000 });
+    await page.waitForFunction(() => {
+      const btn = document.querySelector('[data-testid="submit-answer"]');
+      return btn && !btn.hasAttribute("disabled");
+    });
     await page.getByTestId("submit-answer").click();
-    await page.waitForLoadState("networkidle");
-    await page.waitForTimeout(350);
+    await page.waitForFunction(() => {
+      const btn = document.querySelector('[data-testid="submit-answer"]');
+      return btn && !btn.hasAttribute("disabled");
+    });
+    await page.waitForFunction(
+      (previousPrompt) => {
+        const completion = document.querySelector('[data-testid="interview-complete"]');
+        if (completion) return true;
+        const promptNode = document.querySelector('[data-testid="current-question"]');
+        const promptText = promptNode?.textContent?.trim();
+        return Boolean(promptText && promptText !== previousPrompt);
+      },
+      prompt,
+      { timeout: 10000 },
+    );
+    await page.waitForTimeout(200);
   }
 
   const completedText = await page.getByTestId("status-chip").innerText();

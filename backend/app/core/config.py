@@ -1,4 +1,5 @@
 from functools import lru_cache
+import os
 
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
@@ -9,6 +10,30 @@ class Settings(BaseSettings):
     backend_port: int = 8000
     frontend_url: str = "http://127.0.0.1:4173"
     artifact_dir: str = "test-artifacts"
+    interview_project_name: str = "默认访谈项目"
+    mysql_host: str = "127.0.0.1"
+    mysql_port: int = 3306
+    mysql_user: str = "root"
+    mysql_password: str = "123456"
+    mysql_database: str = "auto_interview_sys"
+    deepseek_base_url: str = "https://api.deepseek.com"
+    deepseek_api_key: str = ""
+    deepseek_model: str = "deepseek-chat"
+    deepseek_timeout: int = 120
+    whisper_model_size: str = "small"
+    whisper_compute_type: str = "int8"
+    whisper_device: str = "auto"
+    whisper_language: str = "zh"
+    whisper_beam_size: int = 4
+    whisper_vad_filter: bool = True
+    asr_provider: str = "aliyun"
+    aliyun_access_key_id: str = ""
+    aliyun_access_key_secret: str = ""
+    aliyun_nls_appkey: str = ""
+    aliyun_nls_region: str = "cn-shanghai"
+    aliyun_nls_gateway_host: str = "nls-gateway-cn-shanghai.aliyuncs.com"
+    aliyun_nls_enable_punctuation: bool = True
+    aliyun_nls_enable_itn: bool = True
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -19,6 +44,10 @@ class Settings(BaseSettings):
     @property
     def backend_base_url(self) -> str:
         return f"http://{self.backend_host}:{self.backend_port}"
+
+    @property
+    def resolved_deepseek_api_key(self) -> str:
+        return os.getenv("DEEPSEEK_API_KEY", self.deepseek_api_key)
 
 
 @lru_cache
